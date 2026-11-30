@@ -1,0 +1,52 @@
+<main>
+  <section class="hero wrap" aria-labelledby="home-title">
+    <div class="hero-copy">
+      <mel-logo size="lg" />
+      @if (greeting(); as welcome) { <p class="welcome">{{ welcome }}</p> }
+      <h1 id="home-title">Chaque souvenir a sa <em>mélodie</em>.</h1>
+      <p class="summary">Transformez vos émotions, vos souvenirs et vos inspirations en musique.</p>
+      <div class="actions">
+        <a mel-button routerLink="/studio">{{ loggedIn() ? 'Créer une mélodie' : 'Se connecter pour composer' }}</a>
+        <a mel-button variant="secondary" routerLink="/instruments">Découvrir les instruments</a>
+      </div>
+      @if (!loggedIn()) { <p class="invitation"><a routerLink="/register">Créez un compte</a> pour garder vos mélodies.</p> }
+    </div>
+    <mel-album-cover />
+  </section>
+
+  <blockquote class="quote"><p>« Certains souvenirs reviennent quand on leur joue les bonnes notes. »</p></blockquote>
+
+  <section class="instruments wrap" aria-labelledby="home-instruments">
+    <mel-section-label>Instruments</mel-section-label>
+    <h2 id="home-instruments">Six voix pour vos souvenirs</h2>
+    @if (preview.error()) { <p role="alert">{{ preview.error() }}</p> }
+    <div class="instrument-layout">
+      @for (instrument of instruments; track instrument.id) {
+        <mel-instrument-card [instrument]="instrument" [playing]="preview.playing() === instrument.id"
+                             (listen)="preview.phrase(instrument.id)">
+          <a mel-button variant="secondary" routerLink="/studio" [queryParams]="{ instrument: instrument.id }">
+            {{ loggedIn() ? 'Composer avec cet instrument' : 'Se connecter pour composer' }}
+          </a>
+        </mel-instrument-card>
+      }
+    </div>
+  </section>
+
+  @if (loggedIn()) {
+    <section class="latest wrap" aria-labelledby="latest-title">
+      <h2 id="latest-title">Vos dernières mélodies</h2>
+      @if (latest().loading) { <p role="status">Chargement de vos mélodies…</p> }
+      @else if (latest().error) { <p role="alert">Impossible de charger vos dernières mélodies.</p> }
+      @else {
+        <div class="sleeves">
+          @for (composition of latest().docs; track composition._id) {
+            <mel-record-sleeve [composition]="composition" [playing]="preview.playing() === composition._id"
+                               (listen)="listen(composition)" />
+          } @empty { <p>Votre première mélodie vous attend au studio.</p> }
+        </div>
+      }
+      @if (preview.error()) { <p role="alert">{{ preview.error() }}</p> }
+      <a mel-button variant="ghost" routerLink="/compositions">Voir toutes mes créations</a>
+    </section>
+  }
+</main>

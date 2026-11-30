@@ -1,0 +1,23 @@
+:host { display: block; min-width: 0; }
+article { height: 100%; background: var(--ivory); border: var(--border-fine); box-shadow: var(--shadow-soft); }
+.art { position: relative; display: grid; align-items: center; padding: 1rem 2.8rem 1rem 1rem; overflow: hidden;
+  background: color-mix(in srgb, var(--cover) 22%, var(--ivory)); border-bottom: var(--border-fine); }
+.cover { position: relative; z-index: 1; display: block; width: min(100%, 20rem); aspect-ratio: 1;
+  background: var(--cover); color: var(--ivory); box-shadow: var(--shadow-button); }
+.vinyl { position: absolute; width: 72%; max-width: 18rem; left: 18%; transition: translate .35s ease; }
+article:is(:hover, :focus-within, .is-playing) .vinyl { translate: 25% 0; }
+.is-playing .vinyl { animation: vinyl-spin 7s linear infinite; }
+@keyframes vinyl-spin { to { rotate: 360deg; } }
+.copy { padding: .85rem 1rem 1rem; }
+h3 { margin: 0; overflow-wrap: anywhere; color: var(--burgundy); font: 600 1.8rem/1.1 var(--font-display); }
+.detailed h3 { font-size: clamp(1.9rem, 3.2vw, 2.55rem); }
+.details, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.details:not(:empty), .dates { margin-block: .6rem; }
+.dates, .empty-instruments { color: var(--muted); font-size: .79rem; }
+.mood, .instrument { padding: .2rem .4rem; border: var(--border-fine); border-radius: var(--radius-xs); font-size: .75rem; }
+.mood { background: var(--ivory-dark); }
+.instrument { background: color-mix(in srgb, var(--instrument) 32%, var(--ivory)); color: var(--chocolate); }
+@media (prefers-reduced-motion: reduce) {
+  .vinyl { transition: none; }
+  .is-playing .vinyl { animation: none; }
+}

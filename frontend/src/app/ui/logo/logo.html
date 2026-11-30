@@ -1,0 +1,22 @@
+<svg [class.large]="size() === 'lg'" [attr.viewBox]="size() === 'lg' ? '0 0 300 160' : '26 49 246 82'"
+     role="img" aria-label="Melories">
+  @if (size() === 'lg') {
+    <path class="arch" d="M65 149V86C65 35 103 9 150 9S235 35 235 86v63H65Z" />
+    <g class="bougainvillea">
+      <path class="stem" d="M228 143q29-10 45-49m-25 40 23-9" />
+      <path class="leaf" d="M247 128q-13-17-9-23 15 5 9 23Zm5 2q11-15 24-9-5 12-24 9Z" />
+      <path class="flower" d="M266 106q-17-5-10-15 7-6 12 6 2-17 11-12 9 6-6 16 15-7 16 3-2 11-23 2Z" />
+      <circle cx="269" cy="103" r="2" fill="var(--ivory)" />
+    </g>
+  }
+  <path class="clef" d="M43 104c-9-5-4-18 5-15 12 4 6 20-6 19-12-1-16-13-10-22 6-8 21-17 20-28-1-10-9-3-11 6-3 12 6 35 8 46 3 14-12 16-13 8-1-4 4-6 6-3" />
+  <text x="62" y="99">Melories</text>
+  <g class="staff">
+    <path d="M66 111q33 6 68 0t80 1m-148 2q33 6 68 0t80 1m-148 2q33 6 68 0t80 1m-148 2q33 6 68 0t80 1m-148 2q33 6 68 0t80 1" />
+  </g>
+  <g class="notes">
+    <ellipse cx="138" cy="120" rx="3.5" ry="2.3" />
+    <ellipse cx="151" cy="116" rx="3.5" ry="2.3" />
+    <path d="M141 120v-15q6 2 4 6m9 5v-15q6 2 4 6" />
+  </g>
+</svg>

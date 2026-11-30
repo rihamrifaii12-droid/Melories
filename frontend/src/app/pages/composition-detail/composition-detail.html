@@ -1,0 +1,81 @@
+<main class="story-page">
+  <nav class="story-nav" aria-label="Navigation des souvenirs">
+    <a mel-button variant="ghost" routerLink="/compositions">Retour vers Mes créations</a>
+    @if (composition(); as currentComposition) {
+      <a mel-button variant="secondary" [routerLink]="['/studio', currentComposition._id]">Ouvrir dans le studio</a>
+    }
+  </nav>
+
+  @if (composition(); as currentComposition) {
+    <header class="story-header" [style.--cover]="currentComposition.coverColor || 'var(--burgundy)'">
+      <div class="header-copy">
+        <mel-section-label>Souvenirs</mel-section-label>
+        <h1>Souvenirs de « {{ currentComposition.title }} »</h1>
+        @if (currentComposition.description) { <p>{{ currentComposition.description }}</p> }
+      </div>
+      <svg viewBox="0 0 165 130" fill="none" stroke="var(--chocolate)" stroke-width="1" aria-hidden="true">
+        <path d="M25 111V60a57 57 0 0 1 114 0v51Z" fill="var(--apricot-light)" />
+        <path d="M33 103V60a49 49 0 0 1 98 0v43Z" />
+        <circle cx="82" cy="72" r="20" fill="var(--apricot)" />
+        <path d="M44 76q20-10 38 0t38 0m-76 9q20-10 38 0t38 0m-76 9q20-10 38 0t38 0" />
+      </svg>
+    </header>
+
+    <section class="story-section">
+      <h2 class="section-title">Scènes et brouillons audio</h2>
+
+      <div class="storyboard">
+        @for (scene of currentComposition.scenes; track scene._id; let last = $last) {
+          <app-scene-card
+            [compositionId]="currentComposition._id"
+            [scene]="scene"
+            (compositionChange)="updateComposition($event)"
+          />
+          @if (!last) { <span class="connector" aria-hidden="true"><i></i>→<i></i></span> }
+        } @empty {
+          <div class="empty">
+            <span>♪</span>
+            <h3>Votre premier souvenir vous attend.</h3>
+            <p>Ajoutez une scène pour y garder un souvenir ou un brouillon audio.</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <form class="scene-form" [formGroup]="form" (ngSubmit)="addScene()">
+      <div class="form-intro">
+        <span class="ribbon">Prochaine page</span>
+        <p class="script-note">Imaginer la suite</p>
+        <h2>Ajouter une scène</h2>
+        <p>Définissez le prochain moment émotionnel du morceau.</p>
+      </div>
+      <div class="form-fields">
+        <label>Titre de la scène<input type="text" formControlName="title" placeholder="Une soirée en été" /></label>
+        <label>Émotion<input type="text" formControlName="emotion" placeholder="Euphorique" /></label>
+        <label class="color-label">Couleur d'accent<input type="color" formControlName="color" /></label>
+        <fieldset class="instrument-field">
+          <legend>Instruments</legend>
+          <div class="instrument-picker">
+            @for (instrument of instrumentSuggestions; track instrument) {
+              <button
+                type="button"
+                [class.selected]="isInstrumentSelected(instrument)"
+                [attr.aria-pressed]="isInstrumentSelected(instrument)"
+                (click)="toggleInstrument(instrument)"
+              >{{ instrument }}</button>
+            }
+          </div>
+          <div class="custom-instrument">
+            <input type="text" [formControl]="customInstrument" placeholder="Autre instrument" />
+            <button type="button" (click)="addCustomInstrument()">Ajouter</button>
+          </div>
+        </fieldset>
+        <label class="description">Description<textarea formControlName="description" rows="3"></textarea></label>
+        <label class="description">Idées musicales<textarea formControlName="musicalNotes" rows="5" placeholder="Arpège doux, entrée de la batterie après 8 mesures…"></textarea></label>
+        <button type="submit">Ajouter la scène <span>→</span></button>
+      </div>
+    </form>
+  }
+
+  @if (errorMessage()) { <p class="error" role="alert">{{ errorMessage() }}</p> }
+</main>

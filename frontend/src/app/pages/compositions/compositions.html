@@ -1,0 +1,104 @@
+<main class="collection">
+  <header class="collection-heading">
+    <div>
+      <mel-section-label>Bibliothèque</mel-section-label>
+      <h1>Mes créations</h1>
+      @if (result(); as page) {
+        <p class="count-badge">{{ page.totalDocs }} {{ page.totalDocs === 1 ? 'mélodie, 1 souvenir' : 'mélodies, ' + page.totalDocs + ' souvenirs' }}</p>
+      }
+    </div>
+    <a mel-button routerLink="/studio">Nouvelle mélodie</a>
+  </header>
+
+  @if (savedTitle()) { <p class="archive-notice" role="status">« {{ savedTitle() }} » a rejoint vos créations</p> }
+  @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }
+
+  @if (loading()) {
+    <p class="visually-hidden" role="status">Chargement de vos mélodies…</p>
+    <div class="shelf" aria-hidden="true">
+      @for (placeholder of [1, 2, 3]; track placeholder) {
+        <div class="skeleton"><span></span><i></i><i></i></div>
+      }
+    </div>
+  } @else if (loadError()) {
+    <div class="load-error">
+      <p class="error" role="alert">{{ loadError() }}</p>
+      <button mel-button type="button" (click)="loadCompositions(requestedPage())">Réessayer</button>
+    </div>
+  } @else {
+    @if (compositions().length) {
+      <div class="shelf">
+        @for (composition of compositions(); track composition._id) {
+          <mel-record-sleeve class="project-card" [composition]="composition" [detailed]="true"
+                             [playing]="activeId() === composition._id && sequencer.isPlaying()"
+                             [starting]="activeId() === composition._id && starting()"
+                             [editing]="editingId() === composition._id" (listen)="listen(composition)">
+            <div sleeve-editor>
+              @if (editingId() === composition._id) {
+                <form class="rename" (submit)="rename($event, composition)" (keydown.escape)="cancelRename()">
+                  <label>Nouveau titre
+                    <input #renameInput [value]="draftTitle()" [disabled]="renaming()" required (keydown.enter)="rename($event, composition)"
+                           (input)="draftTitle.set($any($event.target).value)" />
+                  </label>
+                  <div class="inline-actions">
+                    <button mel-button type="submit" [disabled]="renaming()">Valider</button>
+                    <button mel-button variant="ghost" type="button" [disabled]="renaming()" (click)="cancelRename()">Annuler</button>
+                  </div>
+                </form>
+              }
+            </div>
+            <div class="inline-actions" sleeve-actions>
+              <a mel-button variant="ghost" [routerLink]="['/studio', composition._id]">Ouvrir dans le studio</a>
+              <a mel-button variant="ghost" [routerLink]="['/compositions', composition._id]">Souvenirs</a>
+              <button mel-button variant="ghost" type="button" [disabled]="renaming()"
+                      (click)="startRename(composition)">Renommer</button>
+              <button mel-button variant="ghost" type="button" [disabled]="renaming()" (click)="askDelete(composition)">Supprimer</button>
+            </div>
+          </mel-record-sleeve>
+        }
+      </div>
+    } @else if (result()) {
+      <div class="empty">
+        <svg viewBox="0 0 170 105" fill="none" stroke="var(--chocolate)" stroke-width="1.25" aria-hidden="true">
+          <rect x="4" y="12" width="162" height="80" rx="4" fill="var(--apricot-light)" />
+          <circle cx="65" cy="51" r="31" fill="var(--ivory)" />
+          <circle cx="65" cy="51" r="26" />
+          <circle cx="65" cy="51" r="3" fill="var(--burgundy)" />
+          <circle cx="140" cy="29" r="8" fill="var(--pink)" />
+          <path d="M140 37v28l-13 13m0 0-5-3 6-7 5 3" />
+          <path d="M13 92v5h17v-5m108 0v5h17v-5m-2-10h-13" />
+        </svg>
+        <h2>Votre histoire musicale commence ici.</h2>
+        <a mel-button routerLink="/studio">Composer ma première mélodie</a>
+      </div>
+    }
+  }
+
+  @if (result(); as page) {
+    @if (page.totalPages > 1) {
+      <nav class="archive-pagination" aria-label="Pagination des compositions">
+        <button mel-button variant="secondary" type="button" [disabled]="loading() || renaming() || !page.hasPrevPage"
+                (click)="loadCompositions(1)">Première</button>
+        <button mel-button variant="secondary" type="button" [disabled]="loading() || renaming() || !page.hasPrevPage"
+                (click)="loadCompositions(page.page - 1)">Précédente</button>
+        <span aria-live="polite">Page {{ page.page }} sur {{ page.totalPages }}</span>
+        <button mel-button variant="secondary" type="button" [disabled]="loading() || renaming() || !page.hasNextPage"
+                (click)="loadCompositions(page.page + 1)">Suivante</button>
+        <button mel-button variant="secondary" type="button" [disabled]="loading() || renaming() || !page.hasNextPage"
+                (click)="loadCompositions(page.totalPages)">Dernière</button>
+      </nav>
+    }
+  }
+
+  <dialog #deleteDialog aria-labelledby="delete-title" aria-describedby="delete-description"
+          (cancel)="deleting() && $event.preventDefault()" (close)="deleteTarget.set(null)">
+    <h2 id="delete-title">Supprimer « {{ deleteTarget()?.title }} » ?</h2>
+    <p id="delete-description">Cette mélodie et ses souvenirs audio seront définitivement effacés.</p>
+    <div class="inline-actions">
+      <button mel-button variant="secondary" type="button" autofocus [disabled]="deleting()" (click)="cancelDelete()">Annuler</button>
+      <button mel-button type="button" [disabled]="deleting()" (click)="confirmDelete()">
+        {{ deleting() ? 'Suppression…' : 'Supprimer' }}
+      </button>
+    </div>
+  </dialog>
+</main>

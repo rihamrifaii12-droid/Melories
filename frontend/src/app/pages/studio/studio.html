@@ -1,0 +1,159 @@
+<main class="studio">
+  @if (loading()) {
+    <p role="status">Chargement de la mélodie…</p>
+  } @else if (loadError()) {
+    <section class="panel">
+      <h1>{{ loadError() }}</h1>
+      <a mel-button variant="secondary" routerLink="/compositions">Mes créations</a>
+    </section>
+  } @else {
+    <header class="studio-header">
+      <div class="studio-title">
+        <mel-section-label>Studio — 02</mel-section-label>
+        <h1>
+          <input aria-label="Titre de la mélodie" [value]="state.title()" [placeholder]="defaultTitle" [disabled]="saving()"
+                 (input)="state.title.set($any($event.target).value)" />
+        </h1>
+      </div>
+      <div class="actions">
+        <button mel-button variant="secondary" type="button" [disabled]="saving() || uploading()" (click)="save('stay')">
+          {{ savingAction() === 'stay' ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+        <button mel-button type="button" [disabled]="saving() || uploading()" (click)="save('finish')">
+          {{ savingAction() === 'finish' ? 'Enregistrement…' : 'Enregistrer et terminer' }}
+        </button>
+      </div>
+    </header>
+
+    <fieldset class="metadata" [disabled]="saving()">
+      <div class="setting" role="group" aria-label="Humeur">
+        <span>Humeur</span>
+        @for (mood of moods; track mood) {
+          <button type="button" class="mood" [attr.aria-pressed]="state.mood() === mood"
+                  (click)="state.mood.set(mood)">{{ mood }}</button>
+        }
+      </div>
+      <div class="setting" role="group" aria-label="Couleur de pochette">
+        <span>Pochette</span>
+        @for (color of colors; track color.hex) {
+          <button type="button" class="swatch" [style.background]="color.hex" [attr.aria-label]="color.name"
+                  [attr.aria-pressed]="state.coverColor() === color.hex" (click)="state.coverColor.set(color.hex)"></button>
+        }
+      </div>
+    </fieldset>
+
+    @if (notice() && !state.isDirty()) { <p class="feedback" role="status">{{ notice() }}</p> }
+    @if (error()) { <p class="feedback error" role="alert">{{ error() }}</p> }
+
+    <section aria-labelledby="instrument-heading">
+      <h2 id="instrument-heading">Instruments</h2>
+      @if (tuning()) { <small role="status">Accordage des instruments…</small> }
+      <div class="instruments">
+        @for (instrument of instruments; track instrument.id) {
+          <button type="button" [style.--instrument-color]="instrument.color" [attr.title]="instrument.description"
+                  [attr.aria-pressed]="state.activeInstrument() === instrument.id" (click)="selectInstrument(instrument.id)">
+            <mel-instrument-engraving [instrument]="instrument.id" />
+            <span>{{ instrument.name }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="grid-heading">
+      <div class="grid-heading">
+        <div>
+          <h2 id="grid-heading">Partition</h2>
+          <p>Choisissez un instrument, puis cliquez sur la grille pour poser ou retirer une note.</p>
+        </div>
+        @if (state.hasSecondGrid()) {
+          <button mel-button variant="ghost" type="button" [disabled]="sequencer.isPlaying()" (click)="secondGrid.update(value => !value)">
+            {{ offset() ? 'Pas 1 à 32' : 'Pas 33 à 64' }}
+          </button>
+        }
+      </div>
+      <mel-studio-grid [notes]="state.notes()" [offset]="offset()" [playing]="sequencer.isPlaying()"
+                       [currentStep]="sequencer.currentStep()" (cellToggle)="!saving() && toggleNote($event)" />
+    </section>
+
+    <section aria-labelledby="keyboard-heading">
+      <h2 id="keyboard-heading">Clavier</h2>
+      <div class="piano-keys" role="group" aria-label="Clavier de prévisualisation">
+        @for (key of keys; track key.pitch) {
+          <button type="button" class="white-key" [class.lit]="litKey() === key.pitch" [attr.aria-label]="key.label + ' ' + key.pitch"
+                  [attr.aria-keyshortcuts]="key.key" (click)="preview(key.pitch)">
+            {{ key.label }} <kbd>{{ key.key }}</kbd>
+          </button>
+        }
+        @for (key of sharps; track key.pitch) {
+          <button type="button" class="black-key" [class.lit]="litKey() === key.pitch" [style.left.%]="key.after * 12.5"
+                  [attr.aria-label]="key.pitch" (click)="preview(key.pitch)"></button>
+        }
+      </div>
+    </section>
+
+    <section class="transport panel" aria-labelledby="transport-heading">
+      <h2 id="transport-heading">Transport</h2>
+      <div class="transport-body">
+        <div class="controls">
+          <div class="actions">
+            <button mel-button type="button" [disabled]="startingPlayback() || !state.notes().length" (click)="play()">
+              {{ sequencer.isPlaying() ? 'Pause' : 'Lecture' }}
+            </button>
+            <button mel-button variant="secondary" type="button" [disabled]="startingPlayback() || !state.notes().length"
+                    (click)="play(true)">Recommencer</button>
+            <button mel-button variant="ghost" type="button" [disabled]="!state.canUndo() || saving()" (click)="undo()">Annuler</button>
+            <button mel-button variant="ghost" type="button" [disabled]="!state.notes().length || saving()" (click)="clear()">Effacer</button>
+          </div>
+          <div class="setting">
+            <label>Durée
+              <select [value]="state.duration()" (change)="setDuration($any($event.target).value)">
+                @for (duration of durations; track duration.value) {
+                  <option [value]="duration.value">{{ duration.label }}</option>
+                }
+              </select>
+            </label>
+            <label><input type="checkbox" [checked]="loop()" (change)="setLoop($any($event.target).checked)" /> Boucle</label>
+          </div>
+        </div>
+        <fieldset class="dials" [disabled]="saving()">
+          <mel-knob label="Tempo" [min]="40" [max]="200" unit="BPM" [value]="state.tempo()" (valueChange)="setTempo($event)" />
+          <mel-knob label="Volume" unit="%" [value]="audio.volume() * 100" (valueChange)="audio.setVolume($event / 100)" />
+          <mel-knob label="Réverbération" unit="%" [value]="audio.reverbMix() * 100" (valueChange)="audio.setReverbMix($event / 100)" />
+        </fieldset>
+        <mel-studio-visualizer />
+      </div>
+    </section>
+
+    <section class="panel export" aria-labelledby="export-heading">
+      <h2 id="export-heading">Export audio</h2>
+      @if (!id()) { <p>Enregistrez d’abord la mélodie pour l’exporter.</p> }
+      <button mel-button variant="secondary" type="button" (click)="exportAudio()"
+              [disabled]="!id() || !state.notes().length || saving() || exporting() || uploading()">Exporter en audio</button>
+      @if (exporting()) {
+        <label class="progress-label">Rendu WAV <progress [value]="progress()" max="100"></progress> {{ progress() }} %</label>
+      }
+      @if (exportNotice()) { <p role="status">{{ exportNotice() }}</p> }
+      @if (exportError()) {
+        <p class="error" role="alert">
+          {{ exportError() }}
+          @if (exportErrorDetail()) { <br /><small>{{ exportErrorDetail() }}</small> }
+        </p>
+      }
+      @if (rendered()) {
+        <div class="actions">
+          <button mel-button type="button" (click)="download()">Télécharger</button>
+          <label>Scène
+            <select [value]="targetScene()" [disabled]="uploading()" (change)="targetScene.set($any($event.target).value)">
+              <option value="">Choisir une scène</option>
+              @for (scene of scenes(); track scene._id) { <option [value]="scene._id">{{ scene.title }}</option> }
+              <option value="new">Créer une scène au nom de la mélodie</option>
+            </select>
+          </label>
+          <button mel-button variant="secondary" type="button" [disabled]="!targetScene() || uploading() || saving()" (click)="attachAudio()">
+            {{ uploading() ? 'Envoi en cours…' : 'Ajouter à mes souvenirs' }}
+          </button>
+        </div>
+      }
+    </section>
+  }
+</main>

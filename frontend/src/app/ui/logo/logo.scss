@@ -1,0 +1,13 @@
+:host { display: inline-block; max-width: 100%; vertical-align: middle; }
+svg { display: block; width: min(100%, 9.5rem); height: auto; overflow: visible; }
+svg.large { width: min(100%, 19rem); }
+text { fill: var(--burgundy); font: 400 59px var(--font-logo); }
+.arch, .stem, .clef, .staff, .notes path { fill: none; stroke-linecap: round; }
+.arch { stroke: var(--apricot-dark); opacity: .55; }
+.clef { stroke: var(--apricot-dark); stroke-width: 1.9; }
+.staff { stroke: var(--apricot-dark); stroke-width: .65; }
+.stem { stroke: var(--olive); }
+.leaf { fill: var(--olive); }
+.flower { fill: var(--pink); }
+.notes { fill: var(--burgundy); }
+.notes path { stroke: var(--burgundy); stroke-width: 1.15; }

@@ -1,0 +1,67 @@
+<article [class.is-playing]="playing()" [class.detailed]="detailed()" [style.--cover]="composition().coverColor || 'var(--burgundy)'">
+  <div class="art" aria-hidden="true">
+    <svg class="vinyl" viewBox="0 0 100 100" fill="none" stroke-width=".7">
+      <circle cx="50" cy="50" r="48" fill="var(--chocolate)" />
+      <path d="M22 30a34 34 0 0 1 32-14m12 70a39 39 0 0 0 19-16" stroke="var(--ivory)" />
+      <circle cx="50" cy="50" r="43" stroke="var(--ivory)" opacity=".45" />
+      <circle cx="50" cy="50" r="36" stroke="var(--ivory)" opacity=".45" />
+      <circle cx="50" cy="50" r="17" fill="var(--burgundy)" stroke="var(--apricot)" />
+      <path d="M42 47h16m-12 6h8" stroke="var(--apricot)" />
+      <circle cx="50" cy="50" r="2" fill="var(--ivory)" />
+    </svg>
+    <svg class="cover" viewBox="0 0 120 120" stroke="currentColor" stroke-width="1" fill="none" stroke-linecap="round">
+      <rect x="7" y="7" width="106" height="106" />
+      @switch (composition().mood) {
+        @case ('joie') {
+          <circle cx="60" cy="60" r="19" fill="var(--apricot)" />
+          <path d="M60 24v12m0 48v12M24 60h12m48 0h12M35 35l8 8m34 34 8 8m0-50-8 8M43 77l-8 8" />
+        }
+        @case ('mélancolie') {
+          <path d="M20 46q20-18 40 0t40 0M20 58q20-18 40 0t40 0M20 70q20-18 40 0t40 0M20 82q20-18 40 0t40 0" />
+        }
+        @case ('espoir') {
+          <path d="M36 97q32-26 40-68M55 77q-3-15-17-19 0 16 17 19Zm11-15q9-15 24-11-7 12-24 11Z" fill="var(--olive)" />
+          <path d="M76 37q-20-4-10-13 6-4 9 5-1-15 8-11 7 6-3 13 14-4 12 4-4 8-16 2Z" fill="var(--pink)" />
+        }
+        @case ('sérénité') {
+          <path d="M26 42h68M20 51h80M26 60h68M33 69h54M40 78h40" />
+        }
+        @default {
+          <path d="M25 92V62a35 35 0 0 1 70 0v30M35 92V62a25 25 0 0 1 50 0v30M45 92V62a15 15 0 0 1 30 0v30" />
+          <circle cx="60" cy="62" r="5" fill="var(--apricot)" />
+        }
+      }
+    </svg>
+  </div>
+
+  <div class="copy">
+    @if (editing()) {
+      <ng-content select="[sleeve-editor]" />
+    } @else {
+      <h3>{{ composition().title }}</h3>
+    }
+
+    <div class="details">
+      @if (composition().mood; as mood) { <span class="mood">{{ mood }}</span> }
+      @if (detailed()) {
+        @for (instrument of instruments(); track instrument.name) {
+          <span class="instrument" [style.--instrument]="instrument.color">{{ instrument.name }}</span>
+        }
+        @if (instruments().length === 0) { <span class="empty-instruments">Aucun instrument</span> }
+      }
+    </div>
+
+    @if (detailed()) {
+      <p class="dates">Créée <time [attr.datetime]="composition().createdAt">{{ composition().createdAt | frDate }}</time><br />
+        Modifiée <time [attr.datetime]="composition().updatedAt">{{ composition().updatedAt | frDate }}</time>
+      </p>
+    }
+
+    <div class="actions">
+      <button mel-button variant="secondary" type="button" [disabled]="!composition().notes?.length"
+              [attr.aria-label]="playbackLabel() + ' : ' + composition().title"
+              (click)="listen.emit()">{{ playbackLabel() }}</button>
+      <ng-content select="[sleeve-actions]" />
+    </div>
+  </div>
+</article>

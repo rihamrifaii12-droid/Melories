@@ -1,0 +1,96 @@
+<article class="scene-card" [style.--scene-color]="scene.color">
+  <div class="scene-top">
+    <span class="order">{{ scene.order.toString().padStart(2, '0') }}</span>
+    <span class="scene-label">Scène {{ scene.order }}</span>
+  </div>
+  <div class="scene-rule"><i></i></div>
+
+  @if (!editing) {
+    <p class="chapter">Chapitre musical</p>
+    <h3>{{ scene.title }}</h3>
+    <dl>
+      <div><dt>Émotion</dt><dd><i></i>{{ scene.emotion }}</dd></div>
+      <div><dt>Note d'intention</dt><dd>{{ scene.description || 'Aucune description pour le moment.' }}</dd></div>
+    </dl>
+
+    <section class="creative-block">
+      <h4>Instruments</h4>
+      @if ((scene.instruments?.length ?? 0) > 0) {
+        <div class="chips">
+          @for (instrument of scene.instruments; track instrument) { <span>{{ instrument }}</span> }
+        </div>
+      } @else {
+        <p class="empty-copy">Aucun instrument pour l'instant.<br />Ajoutez les ingrédients de cette scène.</p>
+      }
+    </section>
+
+    <section class="creative-block notes">
+      <h4>Idées musicales</h4>
+      <p>{{ scene.musicalNotes || "Aucune idée musicale. Notez-la avant qu'elle ne disparaisse." }}</p>
+    </section>
+
+    <section class="creative-block audio-block">
+      <h4>Brouillon audio</h4>
+      @if (scene.audio) {
+        <p class="audio-name">{{ scene.audio.originalName }} · {{ formatSize(scene.audio.size) }}</p>
+        @if (audioLoading) { <p class="status">Chargement de l'audio…</p> }
+        @if (playableAudioUrl) {
+          <audio controls preload="metadata" [src]="playableAudioUrl">Votre navigateur ne peut pas lire cet audio.</audio>
+        }
+        <div class="audio-actions">
+          <label class="file-button" [attr.for]="'audio-' + scene._id">Remplacer</label>
+          <button type="button" class="text-button danger" (click)="deleteAudio()">Supprimer l'audio</button>
+        </div>
+      } @else {
+        <p class="empty-copy">Aucun brouillon audio.<br />Ajoutez une démo ou un mémo vocal.</p>
+        <label class="file-button" [attr.for]="'audio-' + scene._id">Ajouter un brouillon audio</label>
+      }
+      <input
+        class="file-input"
+        type="file"
+        [id]="'audio-' + scene._id"
+        accept=".mp3,.wav,.m4a,.ogg,audio/mpeg,audio/wav,audio/mp4,audio/ogg"
+        (change)="onAudioSelected($event)"
+      />
+      @if (uploading) { <p class="status">Téléversement en cours…</p> }
+    </section>
+
+    <div class="card-actions">
+      <button type="button" (click)="startEditing()">Modifier</button>
+      <button type="button" class="danger" (click)="deleteScene()">Supprimer</button>
+    </div>
+  } @else {
+    <form class="edit-form" [formGroup]="editForm" (ngSubmit)="saveScene()">
+      <h3>Modifier la scène</h3>
+      <label>Titre<input type="text" formControlName="title" /></label>
+      <label>Émotion<input type="text" formControlName="emotion" /></label>
+      <label>Couleur d'accent<input type="color" formControlName="color" /></label>
+      <label>Description<textarea rows="3" formControlName="description"></textarea></label>
+      <fieldset>
+        <legend>Instruments</legend>
+        <div class="instrument-picker">
+          @for (instrument of instrumentSuggestions; track instrument) {
+            <button
+              type="button"
+              [class.selected]="isInstrumentSelected(instrument)"
+              [attr.aria-pressed]="isInstrumentSelected(instrument)"
+              (click)="toggleInstrument(instrument)"
+            >{{ instrument }}</button>
+          }
+        </div>
+        <div class="custom-instrument">
+          <input type="text" [formControl]="customInstrument" placeholder="Autre instrument" />
+          <button type="button" (click)="addCustomInstrument()">Ajouter</button>
+        </div>
+      </fieldset>
+      <label>Idées musicales<textarea rows="5" formControlName="musicalNotes"></textarea></label>
+      <div class="edit-actions">
+        <button type="submit" [disabled]="saving">{{ saving ? 'Enregistrement…' : 'Enregistrer' }}</button>
+        <button type="button" class="text-button" (click)="cancelEditing()">Annuler</button>
+      </div>
+    </form>
+  }
+
+  @if (actionError) { <p class="action-error" role="alert">{{ actionError }}</p> }
+  <span class="music-mark" aria-hidden="true">♫</span>
+</article>

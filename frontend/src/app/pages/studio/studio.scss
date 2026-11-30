@@ -1,0 +1,47 @@
+:host { display: block; }
+.studio { display: grid; gap: var(--space-5); width: min(94%, 84rem); margin: var(--space-6) auto var(--space-8); }
+.studio-header { display: flex; align-items: end; justify-content: space-between; gap: var(--space-4); }
+.studio-title { flex: 1; min-width: 0; }
+h1, h2, p { margin: 0; }
+h1 { font: italic 500 clamp(2.4rem, 6vw, 5rem)/1.12 var(--font-display); color: var(--burgundy); }
+h1 input { width: 100%; padding: 0; border: 0; border-bottom: var(--border-fine); background: transparent; color: inherit; }
+h1 input::placeholder { color: var(--muted); }
+h2 { color: var(--burgundy); font: 600 1.65rem/1.15 var(--font-display); }
+section { min-width: 0; }
+.panel { padding: var(--space-4); border: var(--border-fine); border-radius: var(--radius-md); background: var(--ivory-dark); }
+.metadata, .setting, .actions, .dials { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.metadata { justify-content: space-between; gap: var(--space-3); padding-block: var(--space-2); }
+.setting > span { margin-right: .25rem; font-size: .85rem; font-weight: 700; }
+.mood { border: var(--border-fine); border-radius: var(--radius-xs); padding: .35rem .55rem; background: transparent; cursor: pointer; }
+.mood[aria-pressed="true"] { border-color: var(--burgundy); color: var(--burgundy); background: var(--burgundy-light); }
+.swatch { width: 1.6rem; height: 1.6rem; border: var(--border-fine); border-radius: var(--radius-xs); cursor: pointer; }
+.swatch[aria-pressed="true"] { outline: 1px solid var(--chocolate); outline-offset: 3px; }
+.instruments { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
+.instruments button { padding: .5rem; border: var(--border-fine); border-radius: var(--radius-sm); background: var(--ivory); color: var(--chocolate); cursor: pointer; }
+.instruments mel-instrument-engraving { color: var(--instrument-color); filter: drop-shadow(0 1px 0 rgb(56 40 34 / 35%)); }
+.instruments button[aria-pressed="true"] { border-color: var(--burgundy); box-shadow: inset 0 -3px var(--burgundy); background: var(--burgundy-light); }
+.grid-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.grid-heading p { color: var(--muted); font-size: .9rem; }
+.piano-keys { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); max-width: 34rem; margin-top: var(--space-2); }
+.white-key { display: flex; flex-direction: column; justify-content: end; align-items: center; gap: .15rem; min-width: 0; height: 5.25rem;
+  padding-bottom: .4rem; border: var(--border-fine); border-radius: 0 0 4px 4px; background: var(--ivory); color: var(--chocolate); cursor: pointer; }
+.white-key kbd { color: var(--muted); font-size: .7rem; }
+.black-key { position: absolute; width: 7%; height: 59%; transform: translateX(-50%); border: 1px solid var(--chocolate);
+  border-radius: 0 0 3px 3px; background: var(--chocolate); cursor: pointer; }
+.piano-keys .lit { background: var(--apricot); }
+.transport-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-2); }
+.controls, .export { display: grid; justify-items: start; gap: var(--space-3); }
+.dials { gap: var(--space-3); }
+label { font-size: .85rem; }
+select { max-width: 100%; margin-inline: .2rem; padding: .4rem; border: var(--border-fine); border-radius: var(--radius-xs); background: var(--ivory); color: var(--chocolate); font: inherit; }
+.feedback { padding: var(--space-2); border-inline-start: 2px solid var(--olive-dark); color: var(--olive-dark); }
+.error { color: var(--burgundy); background: var(--burgundy-light); }
+.feedback.error { border-color: var(--burgundy); }
+.progress-label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+progress { accent-color: var(--burgundy); max-width: 100%; }
+@media (max-width: 600px) {
+  .studio-header { display: grid; align-items: start; justify-content: stretch; }
+  .studio-header button { justify-self: start; }
+  .metadata { align-items: start; justify-content: start; }
+}

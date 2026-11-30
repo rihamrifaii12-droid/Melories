@@ -1,0 +1,38 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-fine);
+  border-radius: var(--radius-sm);
+  background: var(--burgundy);
+  color: var(--ivory);
+  box-shadow: var(--shadow-button);
+  font: 700 1rem var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+:host([data-variant='secondary']) { background: var(--olive-dark); }
+:host([data-variant='ghost']) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--burgundy);
+  box-shadow: none;
+}
+:host([data-variant='ghost']) span {
+  position: relative;
+}
+:host([data-variant='ghost']) span::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -.2em;
+  border-bottom: 1px solid currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .2s ease;
+}
+:host([data-variant='ghost']:is(:hover, :focus-visible)) span::after { transform: scaleX(1); }
+:host(:active:not(:disabled)) { transform: translateY(2px); box-shadow: none; }
+:host(:disabled) { opacity: .65; cursor: default; }

@@ -1,0 +1,16 @@
+Melories - Sources des échantillons audio
+
+FluidR3_GM de Frank Wen et contributeurs, conversion MP3 par Benjamin Gleitzman.
+La distribution MIDI.js annonce la licence Creative Commons Attribution 3.0.
+https://github.com/gleitz/midi-js-soundfonts#soundfonts-available
+https://creativecommons.org/licenses/by/3.0/
+Banque SoundFont d’origine sous licence MIT (voir FLUIDR3-LICENSE.txt).
+https://sources.debian.org/src/fluid-soundfont/3.1-6/COPYING/
+Les MP3 de piano, guitare, violon, trompette et shakuhachi sont extraits sans réencodage.
+
+Oud de hammondman, via Freesound, sous CC0 1.0.
+https://freesound.org/people/hammondman/sounds/172682/
+https://freesound.org/people/hammondman/sounds/172683/
+https://freesound.org/people/hammondman/sounds/172684/
+https://creativecommons.org/publicdomain/zero/1.0/
+Les trois fichiers sont les aperçus MP3 haute qualité publiés par Freesound.

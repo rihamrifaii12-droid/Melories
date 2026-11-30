@@ -1,0 +1,40 @@
+<nav class="site-nav" [class.guest-nav]="!loggedIn()" aria-label="Navigation principale" (keydown.escape)="closeMenu($event)">
+  <a class="nav-brand" routerLink="/" (click)="menuOpen.set(false)">
+    <mel-logo size="sm" />
+  </a>
+
+  @if (loggedIn()) {
+    <button #menuToggle mel-button variant="ghost" class="menu-toggle" type="button"
+            aria-controls="navigation-melories" [attr.aria-expanded]="menuOpen()"
+            (click)="menuOpen.update(open => !open)">
+      <span class="burger" aria-hidden="true"></span> Menu
+    </button>
+
+    <div id="navigation-melories" class="nav-content" [class.open]="menuOpen()">
+      <div class="nav-links">
+        @for (link of links; track link.path) {
+          <a [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+             ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">{{ link.label }}</a>
+        }
+      </div>
+      <div class="nav-account">
+        @if (auth.currentUser(); as user) {
+          <span class="user-name">{{ user.firstName }}</span>
+        }
+        <button mel-button variant="ghost" type="button" (click)="logout()">Déconnexion</button>
+      </div>
+    </div>
+  } @else {
+    <div class="nav-guest">
+      @if (authPage() !== 'login') { <a routerLink="/login" queryParamsHandling="preserve">Se connecter</a> }
+      @if (authPage() !== 'register') { <a mel-button routerLink="/register" queryParamsHandling="preserve">Créer un compte</a> }
+    </div>
+  }
+</nav>
+
+<router-outlet />
+
+<footer class="site-footer">
+  <span>Melories — Projet M1 MIAGE</span>
+  <a routerLink="/credits">Crédits sonores</a>
+</footer>
