@@ -89,3 +89,7 @@ npm run build
 
 - **Piano, guitare, violon, trompette et nay** — échantillons de la banque FluidR3_GM de Frank Wen et contributeurs, convertis en MP3 par Benjamin Gleitzman. Le nay utilise le timbre de shakuhachi. Melories extrait huit notes par timbre sans réencodage, puis transpose et ajuste le niveau à la lecture. [Banque MIDI.js](https://github.com/gleitz/midi-js-soundfonts#soundfonts-available) · [CC BY 3.0 pour la distribution MIDI.js](https://creativecommons.org/licenses/by/3.0/) · [Licence MIT de la banque d’origine](frontend/public/samples/FLUIDR3-LICENSE.txt).
 - **Oud** — aperçus MP3 haute qualité de trois enregistrements de hammondman, joués avec transposition. [Sol2](https://freesound.org/people/hammondman/sounds/172682/) · [La2](https://freesound.org/people/hammondman/sounds/172683/) · [Do3](https://freesound.org/people/hammondman/sounds/172684/) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+## 🎬 Vidéo de démonstration
+
+[![Démo de Melories](https://img.youtube.com/vi/j7d57EFUyqc/maxresdefault.jpg)](https://youtu.be/j7d57EFUyqc)
